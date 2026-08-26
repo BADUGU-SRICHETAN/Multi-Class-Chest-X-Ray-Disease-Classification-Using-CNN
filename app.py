@@ -43,12 +43,24 @@ class_names = [
 # Load Model
 # =========================================================
 
+import os
+
 @st.cache_resource
 def load_model():
+
+    model_path = "covid_vgg16_model.keras"
+
+    if not os.path.exists(model_path):
+        st.error(f"Model file not found: {model_path}")
+        st.write("Files in current directory:")
+        st.write(os.listdir("."))
+        st.stop()
+
     model = tf.keras.models.load_model(
-        "covid_vgg16_model.keras",
+        model_path,
         compile=False
     )
+
     return model
 
 model = load_model()
