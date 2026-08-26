@@ -2,6 +2,8 @@ import streamlit as st
 import tensorflow as tf
 import numpy as np
 from PIL import Image
+import os
+import requests
 
 
 # =========================================================
@@ -43,25 +45,33 @@ class_names = [
 # Load Model
 # =========================================================
 
-import os
+MODEL_URL = "https://huggingface.co/Srichetan/covid-vgg16-model/resolve/main/covid_vgg16_model.keras"
+MODEL_PATH = "covid_vgg16_model.keras"
+
 
 @st.cache_resource
 def load_model():
 
-    model_path = "covid_vgg16_model.keras"
+    if not os.path.exists(MODEL_PATH):
 
-    if not os.path.exists(model_path):
-        st.error(f"Model file not found: {model_path}")
-        st.write("Files in current directory:")
-        st.write(os.listdir("."))
-        st.stop()
+        with st.spinner("Downloading model..."):
+
+            response = requests.get(MODEL_URL)
+
+            if response.status_code != 200:
+                st.error("Failed to download the model.")
+                st.stop()
+
+            with open(MODEL_PATH, "wb") as f:
+                f.write(response.content)
 
     model = tf.keras.models.load_model(
-        model_path,
+        MODEL_PATH,
         compile=False
     )
 
     return model
+
 
 model = load_model()
 
