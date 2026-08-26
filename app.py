@@ -45,13 +45,11 @@ class_names = [
 
 @st.cache_resource
 def load_model():
-
     model = tf.keras.models.load_model(
-        "covid_vgg16_model.keras"
+        "covid_vgg16_model.keras",
+        compile=False
     )
-
     return model
-
 
 model = load_model()
 
